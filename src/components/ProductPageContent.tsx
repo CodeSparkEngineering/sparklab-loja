@@ -15,7 +15,8 @@ import Link from 'next/link';
 import { ArrowLeft, ChevronDown, Truck, RotateCcw, ShieldCheck, Gift } from 'lucide-react';
 import { NATAL, faseNatal } from '@/data/natal';
 import { useAgora } from '@/components/natal/useAgora';
-import { formatEUR, type Product } from '@/data/products';
+import Image from 'next/image';
+import { formatEUR, VISIBLE_PRODUCTS, type Product } from '@/data/products';
 import ProductGallery from '@/components/ProductGallery';
 import AddToCartForm from '@/components/AddToCartForm';
 import { useLang, pName, pDesc, tagLabel } from '@/i18n/LanguageContext';
@@ -58,6 +59,7 @@ const L = {
     assurePay: <><strong>Pagamento seguro</strong> · Visa, Mastercard ou MB WAY, pela Stripe</>,
     assureNatal: (data: string) => <><strong>Chega antes do Natal</strong> · encomenda até {data}</>,
     assureMore: 'Devoluções e garantia',
+    related: 'Também vais gostar',
     credit: 'Design do modelo',
     creditVia: 'via MakerWorld, licença',
   },
@@ -98,6 +100,7 @@ const L = {
     assurePay: <><strong>Secure payment</strong> · Visa, Mastercard or MB WAY, via Stripe</>,
     assureNatal: (data: string) => <><strong>Arrives before Christmas</strong> · order by {data}</>,
     assureMore: 'Returns & warranty',
+    related: 'You may also like',
     credit: 'Model design',
     creditVia: 'via MakerWorld, license',
   },
@@ -126,6 +129,14 @@ export default function ProductPageContent({ product }: { product: Product }) {
     [t.specLabels.finish, t.finishValue],
     [t.specLabels.printer, 'Bambu Lab P1S'],
   ];
+
+  // Outras peças: primeiro as do mesmo nicho, depois o resto do catálogo.
+  // Sem isto a página acabava num beco — só havia "voltar ao catálogo".
+  const outras = VISIBLE_PRODUCTS.filter((p) => p.id !== product.id);
+  const related = [
+    ...outras.filter((p) => p.tag === product.tag),
+    ...outras.filter((p) => p.tag !== product.tag),
+  ].slice(0, 4);
 
   return (
     <div className="container max-w-6xl mx-auto px-4">
@@ -259,6 +270,38 @@ export default function ProductPageContent({ product }: { product: Product }) {
           </details>
         </div>
       </div>
+
+      {related.length > 0 && (
+        <section className="mt-16 lg:mt-24 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-stone-900/80 p-6 md:p-8" aria-labelledby="relacionados-titulo">
+          <h2 id="relacionados-titulo" className="text-2xl font-medium text-stone-900 dark:text-stone-100 mb-8">
+            {t.related}
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10">
+            {related.map((p) => {
+              const name = pName(p, lang);
+              return (
+                <article key={p.id} className="ptile">
+                  <Link href={`/produto/${p.id}`} className="ptile__media" aria-label={name}>
+                    {p.images?.[0] ? (
+                      <Image
+                        src={p.images[0]}
+                        alt={name}
+                        fill
+                        className="ptile__img"
+                        sizes="(max-width: 768px) 45vw, 260px"
+                      />
+                    ) : (
+                      <span className="ptile__icon" aria-hidden="true">{p.icon}</span>
+                    )}
+                  </Link>
+                  <Link href={`/produto/${p.id}`} className="ptile__name">{name}</Link>
+                  <span className="ptile__price">{formatEUR(p.price)}</span>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

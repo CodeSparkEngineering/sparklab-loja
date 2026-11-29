@@ -110,7 +110,7 @@ export default function AddToCartForm({ product }: { product: Product }) {
   };
 
   return (
-    <div className="flex flex-col gap-4 mt-8 border-t border-stone-200 pt-8">
+    <div className="flex flex-col gap-4 mt-8 border-t border-stone-200 dark:border-white/10 pt-8">
       {product.customizations && product.customizations.length > 0 && (
         <div className="flex flex-col gap-6 mb-4">
           {product.customizations.map(opt => (

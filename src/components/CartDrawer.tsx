@@ -23,9 +23,11 @@ const L = {
     subtotal: 'Subtotal',
     wholesale: '−15% atacado',
     noteArrange: 'Entrega a combinar: tens uma peça grande no carrinho, que não segue por CTT normal. Contactamos-te depois da compra.',
-    note: (free: boolean) => free
-      ? 'Envio grátis via CTT registado, com seguimento.'
-      : 'Portes: 4,90 € (grátis a partir de 40 €). Envio via CTT registado, com seguimento.',
+    note: 'Envio via CTT registado, com seguimento.',
+    shipping: 'Portes',
+    shippingFree: 'Grátis',
+    shippingArrange: 'A combinar',
+    total: 'Total',
     checkout: 'Avançar com a encomenda',
     checkoutLoading: 'A redirecionar…',
     securePay: 'Cartão ou MB WAY · pagamento seguro via',
@@ -46,9 +48,11 @@ const L = {
     subtotal: 'Subtotal',
     wholesale: '−15% wholesale',
     noteArrange: 'Delivery by arrangement: you have a large piece in your cart, which does not ship by regular CTT mail. We contact you after purchase.',
-    note: (free: boolean) => free
-      ? 'Free shipping via registered CTT mail, with tracking.'
-      : 'Shipping: €4.90 (free from €40). Sent via registered CTT mail, with tracking.',
+    note: 'Sent via registered CTT mail, with tracking.',
+    shipping: 'Shipping',
+    shippingFree: 'Free',
+    shippingArrange: 'By arrangement',
+    total: 'Total',
     checkout: 'Proceed to checkout',
     checkoutLoading: 'Redirecting…',
     securePay: 'Card or MB WAY · secure payment via',
@@ -66,10 +70,13 @@ export default function CartDrawer() {
 
   // Incentivo de envio grátis (limite de 40€ — igual ao do checkout).
   const FREE_SHIP = 40;
+  const SHIP_COST = 4.9; // igual ao do checkout (490 cêntimos)
   const shipRemaining = Math.max(0, FREE_SHIP - subtotal);
   const shipProgress = Math.min(1, subtotal / FREE_SHIP);
   // Peças grandes: a entrega é combinada, não se promete CTT nem envio grátis.
   const aCombinar = items.some((it) => it.product.entregaACombinar);
+  // Total com portes já aqui, para o valor na Stripe não ser surpresa.
+  const shipCost = aCombinar || shipRemaining <= 0 ? 0 : SHIP_COST;
 
   // Fecha com ESC e trava o scroll do body quando aberto.
   useEffect(() => {
@@ -182,8 +189,8 @@ export default function CartDrawer() {
                         {Object.entries(customizations).map(([key, value]) => {
                           const optionDef = product.customizations?.find(c => c.id === key);
                           return (
-                            <span key={key} className="text-xs text-stone-500">
-                              <span className="font-medium text-stone-700">{optionDef ? cLabel(optionDef, lang) : key}:</span> {value}
+                            <span key={key} className="text-xs text-stone-500 dark:text-zinc-400">
+                              <span className="font-medium text-stone-700 dark:text-zinc-200">{optionDef ? cLabel(optionDef, lang) : key}:</span> {value}
                             </span>
                           );
                         })}
@@ -258,11 +265,21 @@ export default function CartDrawer() {
               </div>}
 
               {error && <p className="cart__error" role="alert">{error}</p>}
-              <div className="cart__subtotal">
+              <div className="cart__row">
                 <span>{t.subtotal}</span>
-                <strong>{formatEUR(subtotal)}</strong>
+                <span>{formatEUR(subtotal)}</span>
               </div>
-              <p className="cart__note">{aCombinar ? t.noteArrange : t.note(shipRemaining <= 0)}</p>
+              <div className="cart__row">
+                <span>{t.shipping}</span>
+                <span>
+                  {aCombinar ? t.shippingArrange : shipCost === 0 ? t.shippingFree : formatEUR(shipCost)}
+                </span>
+              </div>
+              <div className="cart__subtotal">
+                <span>{t.total}</span>
+                <strong>{formatEUR(subtotal + shipCost)}</strong>
+              </div>
+              <p className="cart__note">{aCombinar ? t.noteArrange : t.note}</p>
               <button
                 type="button"
                 className="btn btn--primary cart__checkout"
