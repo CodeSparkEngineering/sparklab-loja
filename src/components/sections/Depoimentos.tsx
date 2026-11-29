@@ -3,6 +3,7 @@
 import { useLang } from '@/i18n/LanguageContext';
 import { GoogleMark } from '@/components/brand-marks';
 import { GOOGLE_PROFILE_URL, GOOGLE_REVIEW_URL } from '@/data/site';
+import { AVALIACOES_GOOGLE } from '@/data/avaliacoes';
 
 const L = {
   pt: {
@@ -13,26 +14,7 @@ const L = {
     headingLine1: 'Quem já recebeu,',
     headingPre: 'voltou a ',
     headingWord: 'pedir',
-    quotes: [
-      {
-        text: 'Eu recomendo muito este serviço. Pedi o meu com todos esses detalhes e ficou perfeito. Excelente serviço. Parabéns, amei.',
-        name: 'Flavio Rodrigues',
-        role: 'Avaliação no Google',
-        google: true,
-      },
-      {
-        text: 'Vendedor é atencioso e rápido com a encomenda.',
-        name: 'Alex Souza',
-        role: 'Avaliação no Google',
-        google: true,
-      },
-      {
-        text: 'Excelente trabalho! Ficou muito bem feito, com atenção aos detalhes e um acabamento impecável. Dá para ver o profissionalismo e o cuidado em cada etapa. Recomendo sem dúvida!',
-        name: 'Caroliny Alves',
-        role: 'Avaliação no Google',
-        google: true,
-      },
-    ],
+    role: 'Avaliação no Google',
   },
   en: {
     stars: '5 stars',
@@ -42,26 +24,7 @@ const L = {
     headingLine1: 'Those who ordered once,',
     headingPre: 'ordered ',
     headingWord: 'again',
-    quotes: [
-      {
-        text: 'I highly recommend this service. I ordered mine with all those details and it came out perfect. Excellent service. Congratulations, I loved it.',
-        name: 'Flavio Rodrigues',
-        role: 'Google review',
-        google: true,
-      },
-      {
-        text: 'The seller is attentive and quick with the order.',
-        name: 'Alex Souza',
-        role: 'Google review',
-        google: true,
-      },
-      {
-        text: 'Excellent work! It turned out really well, with attention to detail and a flawless finish. You can see the professionalism and the care at every step. I recommend it without a doubt!',
-        name: 'Caroliny Alves',
-        role: 'Google review',
-        google: true,
-      },
-    ],
+    role: 'Google review',
   },
 } as const;
 
@@ -91,18 +54,18 @@ export default function Depoimentos() {
         </div>
 
         <div className="grid grid--3 testimonials">
-          {t.quotes.map((quote) => (
+          {AVALIACOES_GOOGLE.map((quote) => (
             <figure className="quote reveal" key={quote.name}>
               <StarsSVG label={t.stars} />
               <blockquote>
-                <p>{quote.text}</p>
+                <p>{quote[lang]}</p>
               </blockquote>
               <figcaption>
                 <div>
                   <strong>{quote.name}</strong>
-                  <small className={quote.google ? 'quote__source' : undefined}>
-                    {quote.google && <GoogleMark size={13} />}
-                    {quote.role}
+                  <small className="quote__source">
+                    <GoogleMark size={13} />
+                    {t.role}
                   </small>
                 </div>
               </figcaption>

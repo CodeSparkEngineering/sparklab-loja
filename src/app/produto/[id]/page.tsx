@@ -126,7 +126,15 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
   };
 
   return (
-    <main className="min-h-screen pt-32 pb-16">
+    <main className="relative isolate min-h-screen pt-32 pb-16">
+      {/* Véu por cima do vídeo global do site: aqui lê-se preço, garantias e
+          descrição, e o texto cinzento sobre a oficina não tinha contraste.
+          Deixa a oficina só adivinhar-se, nos dois temas (usa a cor de fundo). */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{ background: 'var(--bg)', opacity: 0.86 }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema).replace(/</g, '\\u003c') }}

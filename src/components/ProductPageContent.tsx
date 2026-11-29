@@ -12,7 +12,10 @@
  */
 
 import Link from 'next/link';
-import { ArrowLeft, ChevronDown, Truck, RotateCcw, ShieldCheck, Gift } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Truck, RotateCcw, ShieldCheck, Gift, Star } from 'lucide-react';
+import { GoogleMark } from '@/components/brand-marks';
+import { GOOGLE_PROFILE_URL } from '@/data/site';
+import { AVALIACOES_GOOGLE, GOOGLE_RATING } from '@/data/avaliacoes';
 import { NATAL, faseNatal } from '@/data/natal';
 import { useAgora } from '@/components/natal/useAgora';
 import Image from 'next/image';
@@ -60,6 +63,10 @@ const L = {
     assureNatal: (data: string) => <><strong>Chega antes do Natal</strong> · encomenda até {data}</>,
     assureMore: 'Devoluções e garantia',
     related: 'Também vais gostar',
+    ratingStars: '5 estrelas',
+    ratingOn: 'no Google',
+    ratingSee: 'Ver avaliações',
+    reviewSource: 'Avaliação no Google',
     credit: 'Design do modelo',
     creditVia: 'via MakerWorld, licença',
   },
@@ -101,6 +108,10 @@ const L = {
     assureNatal: (data: string) => <><strong>Arrives before Christmas</strong> · order by {data}</>,
     assureMore: 'Returns & warranty',
     related: 'You may also like',
+    ratingStars: '5 stars',
+    ratingOn: 'on Google',
+    ratingSee: 'See reviews',
+    reviewSource: 'Google review',
     credit: 'Model design',
     creditVia: 'via MakerWorld, license',
   },
@@ -129,6 +140,12 @@ export default function ProductPageContent({ product }: { product: Product }) {
     [t.specLabels.finish, t.finishValue],
     [t.specLabels.printer, 'Bambu Lab P1S'],
   ];
+
+  // Prova social no sítio onde se decide a compra. As avaliações são da loja
+  // (Google), não desta peça — por isso dizem "no Google" e NÃO entram no
+  // JSON-LD do produto. Roda por produto para as páginas não repetirem a mesma.
+  const review =
+    AVALIACOES_GOOGLE[[...product.id].reduce((n, c) => n + c.charCodeAt(0), 0) % AVALIACOES_GOOGLE.length];
 
   // Outras peças: primeiro as do mesmo nicho, depois o resto do catálogo.
   // Sem isto a página acabava num beco — só havia "voltar ao catálogo".
@@ -165,9 +182,28 @@ export default function ProductPageContent({ product }: { product: Product }) {
           </div>
 
           <h1 className="h2 mb-4">{pName(product, lang)}</h1>
-          <p className="text-3xl font-medium text-stone-900 dark:text-stone-100 mb-6">
+          <p className="text-3xl font-medium text-stone-900 dark:text-stone-100 mb-3">
             {formatEUR(product.price)}
           </p>
+
+          <a
+            href={GOOGLE_PROFILE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group/rating inline-flex flex-wrap items-center gap-x-2 gap-y-1 self-start py-1.5 mb-2 text-sm text-stone-600 dark:text-zinc-400"
+          >
+            <span className="flex text-amber-500" role="img" aria-label={t.ratingStars}>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Star key={i} className="w-4 h-4 fill-current" aria-hidden="true" />
+              ))}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <strong className="font-semibold text-stone-800 dark:text-stone-200">{GOOGLE_RATING[lang]}</strong>
+              <GoogleMark size={13} />
+              {t.ratingOn}
+            </span>
+            <span className="underline group-hover/rating:text-stone-800 dark:group-hover/rating:text-stone-200">{t.ratingSee}</span>
+          </a>
 
           {/* Personalização + quantidade + comprar, logo a seguir ao preço. */}
           <AddToCartForm product={product} />
@@ -198,6 +234,19 @@ export default function ProductPageContent({ product }: { product: Product }) {
               <span>{t.assurePay}</span>
             </li>
           </ul>
+
+          <figure className="mt-6 max-w-md rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 p-5">
+            <blockquote className="text-sm leading-relaxed text-stone-700 dark:text-zinc-300">
+              “{review[lang]}”
+            </blockquote>
+            <figcaption className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500 dark:text-zinc-400">
+              <strong className="font-semibold text-stone-800 dark:text-stone-200">{review.name}</strong>
+              <span className="inline-flex items-center gap-1.5">
+                <GoogleMark size={12} />
+                {t.reviewSource}
+              </span>
+            </figcaption>
+          </figure>
 
           {/* Selos: por baixo da compra para não a empurrarem para baixo. */}
           <div className="flex flex-wrap gap-2 mt-7 mb-7">
