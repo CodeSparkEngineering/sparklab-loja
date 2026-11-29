@@ -72,8 +72,30 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
         "@type": "Organization",
         "name": "SparkLab"
       },
+      // Devoluções (Termos §3): só as peças SEM personalização têm 14 dias de
+      // livre resolução, com a devolução paga pelo cliente. Nas personalizáveis
+      // não declaramos política — depende do que o cliente escolher.
+      ...(!product.customizations?.length && {
+        "hasMerchantReturnPolicy": {
+          "@type": "MerchantReturnPolicy",
+          "applicableCountry": "PT",
+          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+          "merchantReturnDays": 14,
+          "returnMethod": "https://schema.org/ReturnByMail",
+          "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility",
+          "merchantReturnLink": `${SITE_URL}/termos#devolucoes`
+        }
+      }),
+      // Peças de entrega a combinar não seguem por CTT: sem portes nem prazo a declarar.
+      ...(!product.entregaACombinar && {
       "shippingDetails": {
         "@type": "OfferShippingDetails",
+        // Mesma regra do checkout: 4,90 €, grátis a partir de 40 €.
+        "shippingRate": {
+          "@type": "MonetaryAmount",
+          "value": product.price >= 40 ? 0 : 4.9,
+          "currency": "EUR"
+        },
         "shippingDestination": {
           "@type": "DefinedRegion",
           "addressCountry": "PT"
@@ -88,6 +110,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
           "transitTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 3, "unitCode": "d" }
         }
       }
+      })
     }
   };
 
