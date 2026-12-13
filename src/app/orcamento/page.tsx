@@ -18,6 +18,15 @@ export const metadata: Metadata = {
     description:
       'Envia o teu ficheiro 3D ou só a ideia e recebe preço e prazo — resposta em até 2 horas úteis, sem compromisso.',
     url: '/orcamento',
+    // Definir openGraph aqui substitui o do layout, incluindo a imagem de partilha.
+    images: [
+      {
+        url: '/opengraph-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Logótipo da SparkLab Impressão 3D, com a frase: A tua ideia, impressa em 3D.',
+      },
+    ],
   },
 };
 
